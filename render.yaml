@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: vinay-bhaiya-collection
+    runtime: node
+    plan: starter
+    buildCommand: node --check server.mjs
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: ledger-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: VINAY_PASSWORD
+        sync: false

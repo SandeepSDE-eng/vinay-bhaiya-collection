@@ -1,0 +1,428 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vinay Bhaiya Collection</title>
+<style>
+:root{color-scheme:light;--ink:#18253b;--muted:#4f6077;--border:#dce5f0;--page:#f4f7fb;--blue:#2452b5;--green:#145b48;--amber:#784716;--shadow:0 3px 12px #243d6410}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Nirmala UI",sans-serif}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.45rem);letter-spacing:-.035em;line-height:1.18}h2{font-size:1.2rem;line-height:1.35}
+button,input,select,textarea{font:inherit}button,input,select,textarea{min-height:44px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--ink)}
+button{padding:9px 14px;font-weight:650;cursor:pointer}button:hover{border-color:#7394d6;background:#f0f5ff}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #6c94ec;outline-offset:2px}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#1b4195;color:white}
+.shell{max-width:1240px;margin:auto;padding:0 30px 40px}header{background:#fff;border-bottom:1px solid var(--border)}header .shell{padding-bottom:0}
+.brand,.bar,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand,.bar{justify-content:space-between}.brand{padding:16px 0}.identity{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#2653b5;color:white;font-weight:750;font-size:24px;box-shadow:inset 0 0 0 1px #ffffff35,0 4px 9px #2452b52c}
+.brand strong{font-size:clamp(.95rem,2.5vw,1.15rem);letter-spacing:-.02em}.nav{display:flex;gap:7px;padding:0 0 9px;overflow:auto}.nav button{white-space:nowrap;border-color:transparent;color:var(--muted)}.nav .active{background:#eaf1ff;color:#1d479e;border-color:#d6e4ff}
+.bar{margin:20px 0 14px}.bar .actions{gap:8px}.muted,small{color:var(--muted)}small{font-size:.875rem}a{color:var(--blue)}
+.notice{margin-top:15px;font-size:.875rem;background:#edf3fb;border:1px solid #dce7f5;padding:5px 10px 5px 13px;border-radius:12px;justify-content:space-between}.notice button{background:transparent;border-color:transparent;color:#214a9d}.notice button:hover{background:white}.notice .live{color:var(--green)}.notice .live::before{content:"";display:inline-block;width:8px;height:8px;background:#238065;border-radius:50%;margin-right:7px}
+.summary{margin:0 0 20px}.summary-head{justify-content:space-between;margin:0 0 10px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{border:1px solid var(--border);background:#fff;border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.card{min-width:0;font-size:.925rem;font-weight:650}.card b{display:block;font-size:clamp(1.18rem,2.6vw,1.86rem);letter-spacing:-.035em;line-height:1.24;margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.card small{display:block;font-weight:400}
+.card:nth-child(1){background:#eaf1ff;border-color:#d0e0ff;color:#1d4599}.card:nth-child(2),.card:nth-child(4){background:#eaf7f1;border-color:#d4ece0;color:var(--green)}.card:nth-child(3){background:#f1effc;border-color:#e5def9;color:#503e88}.card:nth-child(7){background:#fff5e7;border-color:#f4e3c6;color:var(--amber)}
+.panel{margin-bottom:16px}.panel h2{margin-bottom:4px}.customer,.entry{justify-content:space-between;border-top:1px solid #e7edf5;padding:13px 0}.customer:last-child{padding-bottom:0}.customer strong{font-size:1.06rem}.customer p{font-size:.875rem;margin-top:4px}
+.pill{display:inline-block;border-radius:20px;background:#e5f5ec;color:var(--green);padding:3px 9px;font-size:.875rem}.pending{background:#ffefd9;color:var(--amber)}
+input,select,textarea{width:100%;padding:9px 10px}.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:12px 0 15px}.date{width:auto;max-width:100%}
+dialog{width:min(590px,calc(100% - 24px));max-height:90dvh;border:1px solid var(--border);border-radius:17px;padding:20px;color:inherit;box-shadow:0 14px 48px #13294444}dialog::backdrop{background:#1e355a80}
+label{display:grid;gap:5px;font-size:.875rem;font-weight:650}form,.stack{display:grid;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.error{color:#a32727}
+summary{cursor:pointer;padding:12px 0;font-weight:700}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#203a6c;color:white;padding:12px;border-radius:10px;z-index:4}#toast:empty{display:none}
+@media(max-width:720px){.shell{padding-inline:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card,.panel{padding:12px}.customer .actions{width:100%}.customer .actions button{flex:1}.bar{margin-top:16px}.card b{font-size:clamp(1.15rem,5vw,1.55rem)}.brand{padding:12px 0}.nav{gap:2px}.nav button{padding-inline:10px}}
+@media(max-width:360px){.brand,.identity{gap:7px}.mark{width:36px;height:36px}.brand strong{font-size:.9rem}.filters{grid-template-columns:1fr}}
+/* Keep the mobile ledger within reach during collections. */
+.nav-icon{display:none}
+.quick-search{display:none}
+@media(max-width:720px){
+ main.shell{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ header .shell{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ .brand{flex-wrap:nowrap;gap:8px}.identity{gap:8px}.brand strong{line-height:1.2}.brand button{flex:none;padding-inline:10px}
+ .nav{position:fixed;z-index:3;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;overflow:visible;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#fff;border-top:1px solid var(--border);box-shadow:0 -5px 20px #243d6414}
+ .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:4px 2px;font-size:.8rem;line-height:1.1}
+ .nav-icon{display:block;font-size:1.15rem;line-height:1.2}
+ .bar{gap:10px}.bar>div:first-child{width:100%}.bar .actions{width:100%}.bar .actions button,.bar .actions input{flex:1;min-width:0}
+ .notice{gap:4px;padding:4px 8px}.notice span{flex:1;min-width:0}.notice button{padding-inline:7px}
+ .summary-head{gap:5px}.summary-head .muted{font-size:.875rem}
+ .cards .card:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;padding:13px 14px;background:linear-gradient(105deg,#e5efff,#f4f8ff)}
+ .cards .card:first-child b{grid-column:2;grid-row:1/3;margin:0;font-size:clamp(1.35rem,6vw,2rem)}.cards .card:first-child small{grid-column:1}
+ .quick-search{display:inline-flex;width:100%;justify-content:center;margin:0 0 12px;background:#fff;color:var(--blue)}
+ .customer{gap:8px;padding:12px 0}.customer>div:first-child{min-width:0;overflow-wrap:anywhere}.customer .actions button{min-height:46px}
+ .panel .entry{overflow-wrap:anywhere}.filters input,.filters select{min-width:0}
+ dialog{padding:15px;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}dialog .bar{flex-wrap:nowrap}dialog h2{min-width:0;overflow-wrap:anywhere}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:355px){.grid{grid-template-columns:1fr}.nav button{font-size:.75rem}.brand strong{font-size:.84rem}}
+.brand-controls{display:flex;align-items:center;gap:5px;flex:none}.brand-controls form{margin:0}.brand-controls button{min-width:36px;padding-inline:8px}
+</style></head><body><header><div class="shell"><div class="brand"><div class="identity"><span class="mark" aria-hidden="true">₹</span><strong id="brand-name">Vinay Bhaiya Collection</strong></div><div class="brand-controls"><button id="language"></button><form method="post" action="/logout"><button type="submit" aria-label="Log out">⏻</button></form></div></div><nav class="nav" aria-label="Ledger" id="nav"></nav></div></header><main class="shell" id="main"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<script>
+const key='vinay-ledger-v1';
+const el=id=>document.getElementById(id);
+const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dayNumber=d=>Date.parse(d+'T00:00:00Z')/86400000;
+const shift=(d,n)=>new Date((dayNumber(d)+n)*86400000).toISOString().slice(0,10);
+const uid=()=>crypto.randomUUID();
+const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const cents=v=>Math.round(Number(v)*100);
+const sum=xs=>xs.reduce((a,b)=>a+b.amount,0);
+const seed=()=>({loans:[
+{id:'demo1',name:'Ramesh Patil',phone:'',area:'Auto stand',principal:2000000,total:2400000,issue:shift(today(),-18),start:shift(today(),-17),term:100},
+{id:'demo2',name:'Sunita More',phone:'',area:'Market',principal:2500000,total:3000000,issue:shift(today(),-8),start:shift(today(),-7),term:60},
+{id:'demo3',name:'Imran Shaikh',phone:'',area:'Station road',principal:500000,total:600000,issue:today(),start:today(),term:60}],payments:[
+...Array.from({length:17},(_,i)=>({id:'r'+i,loan:'demo1',date:shift(today(),-17+i),amount:24000,mode:'cash'})),
+...Array.from({length:8},(_,i)=>({id:'s'+i,loan:'demo2',date:shift(today(),-7+i),amount:50000,mode:'upi'})),
+{id:'i1',loan:'demo3',date:today(),amount:4000,mode:'cash'}]});
+let state={loans:[],payments:[]}, liveState=state, hindi=true, owner=false, demo=false;
+let revision=-1, syncStatus='loading', syncing=false;
+try{hindi=localStorage.getItem(key+'-lang')!=='en'}catch{}
+let period='day';
+let page='today', date=today(), query='', filter='all', toastTimer;
+const t=(en,hi)=>hindi?hi:en;
+const terms=()=>({today:t('Today','आज'),customers:t('Customers','ग्राहक'),reports:t('Reports','रिपोर्ट'),backup:t('Backup','बैकअप')});
+let indexedState, activePayments=[], paymentsByLoan=new Map();
+function validPayments(){
+ if(indexedState!==state){
+  indexedState=state;
+  activePayments=state.payments.filter(p=>!p.voided);
+  paymentsByLoan=new Map();
+  for(const payment of activePayments){
+   if(!paymentsByLoan.has(payment.loan))paymentsByLoan.set(payment.loan,[]);
+   paymentsByLoan.get(payment.loan).push(payment);
+  }
+ }
+ return activePayments;
+}
+function loanPayments(id){validPayments();return paymentsByLoan.get(id)||[]}
+const outboxPrefix=key+'-pending-';
+function outbox(){
+ try{return Object.keys(localStorage).filter(k=>k.startsWith(outboxPrefix)).map(k=>JSON.parse(localStorage.getItem(k))).filter(v=>v&&v.item&&['loan','payment'].includes(v.kind))}catch{return []}
+}
+function unqueue(id){try{localStorage.removeItem(outboxPrefix+id)}catch{}}
+async function retryOutbox(){
+ const pending=outbox();
+ for(const {kind,item} of pending)await commit(kind,item);
+ render();
+}
+function applySnapshot(snapshot){
+ if(snapshot.revision<revision)return;
+ revision=snapshot.revision;
+ liveState=snapshot.state;
+ owner=snapshot.owner;
+ if(!demo)state=liveState;
+}
+async function refresh(){
+ if(syncing||demo)return;
+ syncing=true;
+ const oldStatus=syncStatus, oldRevision=revision;
+ try{
+  const response=await fetch('/api/ledger?since='+revision,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(response.status===304){syncStatus='live';return}
+  if(response.status===401){syncStatus='sign_in';return}
+  if(!response.ok)throw Error();
+  applySnapshot(await response.json());
+  syncStatus='live';
+ }catch{syncStatus='offline'}
+ finally{
+  syncing=false;
+  if(oldStatus!==syncStatus||oldRevision!==revision)render();
+ }
+}
+function stableId(form,record){
+ const data=JSON.stringify(record);
+ if(form.lastRecord!==data){form.lastRecord=data;form.recordId=uid()}
+ return form.recordId;
+}
+async function commit(kind,item){
+ if(demo){
+  if(kind==='loan')state={...state,loans:[...state.loans,item]};
+  if(kind==='payment')state={...state,payments:[...state.payments,item]};
+  return true;
+ }
+ const queued=['loan','payment'].includes(kind);
+ if(queued){
+  try{localStorage.setItem(outboxPrefix+item.id,JSON.stringify({kind,item}))}
+  catch{message(t('Device storage is unavailable. Keep this form open until save is confirmed.','फ़ोन पर एंट्री सुरक्षित नहीं रख सके। सेव की पुष्टि तक फ़ॉर्म खुला रखें।'))}
+ }
+ try{
+  const response=await fetch('/api/ledger',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,item}),signal:AbortSignal.timeout(10000)});
+  const data=await response.json();
+  if(!response.ok){
+   const errors={
+    overpayment:t('The balance changed. Check the latest amount due.','बाकी रकम बदल गई है। नई रकम देखें।'),
+    invalid:t('Check the information and try again.','जानकारी जाँचकर फिर कोशिश करें।'),
+    conflict:t('A record with that ID already has different details.','इस रिकॉर्ड की जानकारी पहले से अलग है।'),
+    forbidden:t('Your account cannot make this change.','आपके खाते से यह बदलाव नहीं किया जा सकता।'),
+    too_large:t('This ledger has reached its current storage limit.','इस बही की मौजूदा स्टोरेज सीमा पूरी हो गई है।')
+   };
+   if(queued&&errors[data.code])unqueue(item.id);
+   render();
+   message(errors[data.code]||t('Save could not be confirmed. Retry this same entry.','सेव की पुष्टि नहीं हुई। इसी एंट्री को दोबारा सेव करें।'));
+   refresh();
+   return false;
+  }
+  if(queued)unqueue(item.id);
+  applySnapshot(data);syncStatus='live';render();
+  return true;
+ }catch{
+  syncStatus='offline';
+  render();
+  message(t('Save could not be confirmed. Reconnect and retry this same entry.','सेव की पुष्टि नहीं हुई। इंटरनेट आने पर इसी एंट्री को फिर सेव करें।'));
+  return false;
+ }
+}
+function toggleDemo(){
+ demo=!demo;
+ state=demo?seed():liveState;
+ go('today');
+ if(!demo)refresh();
+}
+function signInLink(){return '<a href="/login" target="_top">'+t('Sign in','लॉगिन करें')+'</a>'}
+function message(s){el('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el('toast').textContent='',4200)}
+function account(l,d=date){
+ const entries=loanPayments(l.id).filter(p=>p.date<=d);
+ const before=sum(entries.filter(p=>p.date<d)), paid=sum(entries), onDay=paid-before;
+ const elapsed=Math.max(0,Math.min(l.term,dayNumber(d)-dayNumber(l.start)+1));
+ const daily=Math.ceil(l.total/l.term);
+ const scheduled=Math.ceil(l.total*elapsed/l.term);
+ const previous=Math.ceil(l.total*Math.max(0,Math.min(l.term,dayNumber(d)-dayNumber(l.start)))/l.term);
+ const due=Math.max(0,scheduled-before);
+ const pending=Math.max(0,scheduled-paid);
+ return {daily,paid,onDay,due,pending,balance:l.total-paid,days:new Set(entries.map(p=>p.date)).size,installments:Math.floor(paid*l.term/l.total),arrears:Math.max(0,previous-before),entries};
+}
+function reportWindow(d=date){
+ if(period==='month')return [d.slice(0,7)+'-01',d];
+ if(period==='week')return [shift(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7)),d];
+ return [d,d];
+}
+function interestFor(l,paid){
+ // Use cumulative allocation so the final payment collects exactly the agreed interest.
+ return Number(BigInt(paid)*BigInt(l.total-l.principal)/BigInt(l.total));
+}
+function reportData(from,to){
+ const entries=validPayments().filter(p=>p.date>=from&&p.date<=to);
+ const loans=state.loans.filter(l=>l.issue<=to);
+ const issued=loans.filter(l=>l.issue>=from);
+ const accounts=loans.map(l=>({loan:l,...account(l,to)}));
+ const interest=accounts.reduce((n,a)=>n+interestFor(a.loan,a.paid)-interestFor(a.loan,account(a.loan,shift(from,-1)).paid),0);
+ return {entries,issued,accounts,interest,received:sum(entries),principal:issued.reduce((n,l)=>n+l.principal,0)};
+}
+function summary(from,to,includeCustomers){
+ const r=reportData(from,to);
+ const groups=[['cash',t('Cash received','नकद मिला')],['upi',t('UPI received','यूपीआई मिला')]];
+ const total=key=>money(r.accounts.reduce((n,a)=>n+a[key],0));
+ let html='<section class="summary" aria-labelledby="summary-title"><div class="row summary-head"><h2 id="summary-title">'+(page==='today'&&to===today()?t('Today’s summary','आज का सारांश'):t('Collection summary','कलेक्शन का सारांश'))+'</h2><span class="muted">'+escapeHTML(new Intl.DateTimeFormat(hindi?'hi-IN':'en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(to+'T00:00:00Z')))+'</span></div><div class="cards">'+card(t('Total collected','कुल वसूली'),money(r.received),r.entries.length+' '+t('payments','भुगतान'))+
+ groups.map(([key,name])=>card(name,money(sum(r.entries.filter(p=>p.mode===key))),t('During period','चुनी अवधि में'))).join('')+
+ card(t('Gross interest collected','वसूला गया सकल ब्याज'),money(r.interest),t('Before costs and losses','खर्च और नुकसान घटाने से पहले'))+
+ card(t('Principal recovered','वापस मिला मूलधन'),money(r.received-r.interest),t('During period','चुनी अवधि में'))+
+ card(t('New loans given','नए लोन दिए'),money(r.principal),r.issued.length+' '+t('loans','लोन'))+
+ card(t('Overdue at end date','अंतिम तारीख तक बकाया'),total('pending'),t('Includes older unpaid installments','पुरानी बाकी किस्तें शामिल'))+
+ card(t('Total loan balance','कुल लौटाना बाकी'),total('balance'),t('Includes future installments','आगे की किस्तें भी शामिल'))+'</div></section>';
+ if(includeCustomers)html+='<section class="panel"><h2>'+t('Customer balances','ग्राहक का हिसाब')+'</h2>'+rows(r.accounts.map(a=>a.loan))+'</section>';
+ return html;
+}
+function schedule(l,a){
+ const byDay=new Map();
+ for(const p of a.entries)byDay.set(p.date,(byDay.get(p.date)||0)+p.amount);
+ const first=l.issue,end=shift(l.start,l.term-1);
+ const latestPayment=[...byDay.keys()].sort().at(-1)||'';
+ const last=date<end?date:latestPayment>end?latestPayment:end;
+ const items=[];
+ let paid=0;
+ for(let d=first;d<=last;d=shift(d,1)){
+  const elapsed=Math.max(0,Math.min(l.term,dayNumber(d)-dayNumber(l.start)+1));
+  const expected=Math.ceil(l.total*elapsed/l.term);
+  const previous=Math.ceil(l.total*Math.max(0,elapsed-(d>=l.start&&d<=end?1:0))/l.term);
+  const got=byDay.get(d)||0;
+  const arrears=Math.max(0,previous-paid);
+  paid+=got;
+  const pending=Math.max(0,expected-paid);
+  if((expected===previous&&!got)||(!got&&paid>=l.total))continue;
+  const recovered=Math.min(got,arrears);
+  const status=!got&&pending?t('Missed','भुगतान नहीं मिला'):recovered?t('Arrears recovered','पुराना बकाया मिला'):pending?t('Partial','आंशिक भुगतान'):t('Covered','किस्त पूरी');
+  items.push('<div class="row entry"><div><b>'+d+'</b><p class="muted">'+status+(recovered?' · '+money(recovered):'')+'</p></div><div>'+t('Due','किस्त')+' '+money(expected-previous)+' · '+t('Received','मिला')+' '+money(got)+' · '+t('Overdue','बकाया')+' '+money(pending)+'</div></div>');
+ }
+ return '<details><summary>'+t('Daily installment history','रोज़ की किस्त का इतिहास')+'</summary>'+items.reverse().join('')+'</details>';
+}
+const mode=m=>m==='upi'?t('UPI / Online','यूपीआई / ऑनलाइन'):t('Cash','नकद');
+const label=(en,hi,field)=>'<label>'+t(en,hi)+field+'</label>';
+const card=(name,value,sub)=>'<div class="card">'+name+'<b>'+value+'</b><small>'+sub+'</small></div>';
+const action=(name,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+name+'</button>';
+function render(){
+ document.documentElement.lang=hindi?'hi':'en';
+ el('language').textContent=hindi?'English':'हिंदी';
+ el('brand-name').textContent=t('Vinay Bhaiya Collection','विनय भैया कलेक्शन');
+ el('nav').setAttribute('aria-label',t('Ledger navigation','बही का मेनू'));
+ const navIcons={today:'⌂',customers:'♙',reports:'▤',backup:'⇩'};
+ el('nav').innerHTML=Object.entries(terms()).map(([k,v])=>'<button type="button" '+(k===page?'class="active" aria-current="page" ':'')+'onclick="go(\''+k+'\')"><span class="nav-icon" aria-hidden="true">'+navIcons[k]+'</span>'+v+'</button>').join('');
+ const active=state.loans.filter(l=>l.issue<=date);
+ const visible=(page==='customers'?state.loans:active).filter(l=>(l.name+' '+l.phone+' '+l.area).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||(filter==='pending'&&account(l).pending>0)||(filter==='paid'&&account(l).onDay>0)||(filter==='issued'&&l.issue===date)));
+ const dateInput='<input class="date" type="date" aria-label="'+t('Ledger date','बही की तारीख')+'" max="'+today()+'" value="'+date+'" onchange="setDate(this.value)">';
+ const status=demo?t('Demo mode · entries stay in this tab','डेमो मोड · एंट्री इसी टैब में रहती हैं'):({
+  live:t('Live ledger · refreshes every 5 seconds','लाइव बही · हर 5 सेकंड में अपडेट'),
+  loading:t('Connecting to the ledger…','बही से जुड़ रहे हैं…'),
+  offline:t('Connection interrupted · showing last loaded records','कनेक्शन टूटा · पिछली लोड हुई एंट्री दिख रही हैं'),
+  sign_in:t('Sign in to load the shared ledger.','साझा बही खोलने के लिए लॉगिन करें।')+' '+signInLink()
+ })[syncStatus];
+ let html='<div class="notice row"><span role="status" class="'+(!demo&&syncStatus==='live'?'live':'')+'">'+status+'</span>'+action(demo?t('Back to live ledger','लाइव बही पर लौटें'):t('Try demo','डेमो आज़माएँ'),'toggleDemo()')+'</div>';
+ const queued=demo?[]:outbox();
+ if(queued.length)html+='<div class="notice row">'+queued.length+' '+t('entries awaiting save confirmation','एंट्री की सेव पुष्टि बाकी')+' '+action(t('Retry pending saves','बाकी एंट्री फिर भेजें'),'retryOutbox()')+'</div>';
+ html+='<div class="bar"><div><h1>'+({today:t('Daily collection','रोज़ का कलेक्शन'),customers:terms().customers,reports:t('Collection reports','कलेक्शन रिपोर्ट'),backup:terms().backup})[page]+'</h1></div><div class="actions">'+(page==='backup'?'':dateInput+((demo||syncStatus==='live')?action(t('+ New loan','+ नया लोन'),'newLoan()','primary'):''))+'</div></div>';
+ if(page==='today')html+=summary(date,date,false)+action(t('Find a customer to collect payment','भुगतान के लिए ग्राहक खोजें'),'findCustomer()','quick-search');
+ if(page==='today'||page==='customers')html+='<section class="panel"><h2>'+t('Customer list','ग्राहकों की सूची')+'</h2><div class="filters"><input id="search" aria-label="'+t('Search customers','ग्राहक खोजें')+'" placeholder="'+t('Name, mobile or area','नाम, मोबाइल या इलाका')+'" value="'+escapeHTML(query)+'" oninput="search(this.value)"><select aria-label="'+t('Filter','फ़िल्टर')+'" onchange="filter=this.value;render()">'+Object.entries({all:t('All customers','सभी ग्राहक'),pending:t('Due pending','बाकी है'),paid:t('Paid on date','इस तारीख को भुगतान'),issued:t('New loans on date','इस तारीख के नए लोन')}).map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div id="rows">'+rows(visible)+'</div></section>';
+ if(page==='reports'){
+ const [from,to]=reportWindow();
+ const options={day:t('Daily','दैनिक'),week:t('Weekly','साप्ताहिक'),month:t('Monthly','मासिक')};
+ html+='<section class="panel row">'+Object.entries(options).map(([k,name])=>action(name,"setPeriod('"+k+"')",k===period?'primary':'')).join('')+'<span class="muted">'+from+(from===to?'':' – '+to)+'</span>'+action(t('Export CSV','CSV डाउनलोड'),'csv()')+'</section>';
+ html+=summary(from,to,true);
+ html+='<section class="panel stack"><h2>'+t('Payment activity','भुगतान का रिकॉर्ड')+'</h2>'+payments(state.payments.filter(p=>p.date>=from&&p.date<=to),true)+'</section>';
+ }
+ if(page==='backup'){
+ const access=owner&&!demo;
+ html+='<section class="panel stack"><h2>'+t('Backup and import','बैकअप और इम्पोर्ट')+'</h2><p class="muted">'+t('The owner can merge an old backup into the shared ledger. Matching entries are counted once.','मालिक पुराना बैकअप साझा बही में जोड़ सकते हैं। एक जैसी एंट्री एक बार गिनी जाती है।')+'</p><div class="actions">'+action(t('Download backup','बैकअप डाउनलोड'),'backup()','primary')+(access?action(t('Import JSON backup','JSON बैकअप इम्पोर्ट'),"el(\'restore\').click()")+action(t('Import old records from this device','इस फ़ोन के पुराने रिकॉर्ड जोड़ें'),'importLocal()'):'')+'</div><input type="file" id="restore" accept=".json" hidden onchange="restore(this.files[0])"></section>';
+ }
+ if(page==='backup'&&owner&&!demo){
+ html+='<section class="panel stack"><h2>'+t('Upload CSV','CSV अपलोड')+'</h2><p>'+t('Use the templates with unique IDs and YYYY-MM-DD dates. Import loans before payments. Payment rows need the matching loan ID and cash or upi.','टेम्पलेट में अलग-अलग ID और YYYY-MM-DD तारीख भरें। पहले लोन डालें। भुगतान में उसी लोन की ID और cash या upi लिखें।')+'</p><div class="actions">'+action(t('Loan template','लोन टेम्पलेट'),"template('loans')")+action(t('Payment template','भुगतान टेम्पलेट'),"template('payments')")+'</div>'+label('Choose CSV file','CSV फ़ाइल चुनें','<input id="csv-upload" type="file" accept=".csv,text/csv" onchange="uploadCSV(this.files[0])">')+'</section>';
+ }
+ el('main').innerHTML=html;
+}
+function rows(list){return list.map(l=>{const a=account(l);return '<div class="row customer"><div><strong>'+escapeHTML(l.name)+'</strong> '+(a.onDay?'<span class="pill">'+t('Received','मिला')+' '+money(a.onDay)+'</span>':'')+(a.pending?'<span class="pill pending">'+t('Due','बाकी')+' '+money(a.pending)+'</span>':'')+'<p class="muted">'+[escapeHTML(l.area),escapeHTML(l.phone),money(a.daily)+' / '+t('day','दिन'),money(a.balance)+' '+t('balance','कुल बाकी')].filter(Boolean).join(' · ')+'</p></div><div class="actions">'+action(t('Details','विवरण'),"details('"+l.id+"')")+((demo||syncStatus==='live')&&a.balance>0&&l.issue<=date?action(t('+ Payment','+ भुगतान'),"pay('"+l.id+"')",'primary'):'')+'</div></div>'}).join('')||'<p class="muted">'+t('No matching customers.','कोई ग्राहक नहीं मिला।')+'</p>'}
+function findCustomer(){el('search').focus();el('search').scrollIntoView({block:'center'})}
+function search(v){query=v;const pos=el('search').selectionStart;render();el('search').focus();el('search').setSelectionRange(pos,pos)}
+function go(k){page=k;query='';filter='all';render()}
+function setPeriod(value){period=value;render()}
+function setDate(d){if(d&&d<=today()){date=d;render()}}
+function openForm(title,body,handler){
+ const m=el('modal');m.innerHTML='<div class="bar" style="margin-top:0"><h2>'+title+'</h2><button type="button" aria-label="'+t('Close','बंद करें')+'" onclick="el(\'modal\').close()">×</button></div>'+body;
+ if(handler)m.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type=submit]');
+  if(button.disabled)return;
+  button.disabled=true;
+  try{await handler(new FormData(form),form)}finally{button.disabled=false}
+ };
+ if(!m.open)m.showModal();
+}
+function fail(en,hi){el('form-error').textContent=t(en,hi)}
+const formEnd=(en,hi)=>'<div id="form-error" class="error" role="alert"></div><button type="submit" class="primary">'+t(en,hi)+'</button></form>';
+function applyRate(form){
+ if(!form.elements.principal.reportValidity())return;
+ form.elements.total.value=(Math.round(cents(form.elements.principal.value)*1.2)/100).toFixed(2);
+ form.oninput({currentTarget:form});
+}
+function newLoan(){
+ openForm(t('New loan','नया लोन'),'<form>'+label('Customer name','ग्राहक का नाम','<input name="name" required maxlength="100">')+'<div class="grid">'+label('Mobile','मोबाइल','<input name="phone" type="tel" maxlength="20">')+label('Area / route','इलाका / रूट','<input name="area" maxlength="100">')+label('Amount given (₹)','दी गई रकम (₹)','<input name="principal" type="number" min="1000" max="500000" step=".01" required>')+label('Total to repay (₹)','कुल वापसी (₹)','<input name="total" type="number" min="1" step=".01" required>')+label('Loan date','लोन देने की तारीख','<input name="issue" type="date" required max="'+today()+'" value="'+date+'">')+label('First payment due','पहली किस्त की तारीख','<input name="start" type="date" required value="'+shift(date,1)+'">')+'</div>'+'<button type="button" onclick="applyRate(this.form)">'+t('Use 20% total interest','कुल 20% ब्याज लगाएँ')+'</button>'+label('Repayment days','किस्त के दिन','<input name="term" type="number" min="1" max="3650" value="100" required>')+label('Note','नोट','<textarea name="note" maxlength="300"></textarea>')+'<output id="estimate"></output>'+formEnd('Save loan','लोन सेव करें'),async(f,form)=>{
+ const l={...Object.fromEntries(f),principal:cents(f.get('principal')),total:cents(f.get('total')),term:Number(f.get('term'))};
+ l.name=l.name.trim();
+ if(!l.name||l.total<l.principal||l.start<l.issue)return fail('Enter a name, a repayment total at least equal to the amount given, and a valid start date.','नाम, सही वापसी रकम और लोन की तारीख से शुरू या उसके बाद की पहली किस्त की तारीख भरें।');
+ l.id=stableId(form,l);
+ if(await commit('loan',l)){date=l.issue;el('modal').close();render();message(t('Loan saved','लोन सेव हुआ'))}
+ });
+ el('modal').querySelector('form').oninput=e=>{const f=new FormData(e.currentTarget),term=Number(f.get('term'));el('estimate').textContent=term&&f.get('total')?t('Approx. daily installment ','लगभग रोज़ की किस्त ')+money(Math.ceil(cents(f.get('total'))/term))+' · '+t('Total interest ','कुल ब्याज ')+money(cents(f.get('total'))-cents(f.get('principal'))):''};
+}
+function pay(id){
+ const l=state.loans.find(x=>x.id===id),a=account(l),paymentDate=date;
+ const remaining=l.total-sum(loanPayments(id));
+ const suggested=Math.min(remaining,a.pending,a.balance);
+ if(remaining<=0)return message(t('Loan is fully repaid.','लोन पूरा चुकाया जा चुका है।'));
+ openForm(escapeHTML(l.name)+' · '+t('Record payment','भुगतान दर्ज करें'),'<form><p class="muted">'+date+' · '+t('Remaining balance ','कुल बाकी ')+money(remaining)+' · '+t('Due through date ','तारीख तक बकाया ')+money(a.pending)+'</p>'+label('Amount (₹)','रकम (₹)','<input name="amount" type="number" min=".01" max="'+remaining/100+'" step=".01" value="'+(suggested?suggested/100:'')+'" required>')+label('Payment method','भुगतान का तरीका','<select name="mode"><option value="cash">'+mode('cash')+'</option><option value="upi">'+mode('upi')+'</option></select>')+label('Reference or note','रेफरेंस या नोट','<input name="note" maxlength="200">')+formEnd('Save payment','भुगतान सेव करें'),async(f,form)=>{
+ if(paymentDate<l.issue)return fail('Payment date is before loan date.','भुगतान की तारीख लोन की तारीख से पहले है।');
+ const amount=cents(f.get('amount'));
+ if(amount<=0)return fail('Check the amount and remaining balance.','रकम और बाकी बैलेंस देखें।');
+ const p={loan:id,date:paymentDate,amount,mode:f.get('mode'),note:f.get('note')};
+ p.id=stableId(form,p);
+ if(await commit('payment',p)){el('modal').close();render();message(t('Payment saved','भुगतान सेव हुआ')+' · '+money(amount))}
+ });
+}
+function payments(list,includeNames){
+ return [...list].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+  const name=includeNames?state.loans.find(l=>l.id===p.loan)?.name:p.date;
+  const note=(includeNames?' · '+p.date:'')+(p.note?' · '+escapeHTML(p.note):'');
+  const status=p.voided?' · '+t('Cancelled','रद्द')+' — '+escapeHTML(p.voided.reason):'';
+  const correction=owner&&!demo&&!p.voided&&syncStatus==='live'?action(t('Cancel entry','एंट्री रद्द करें'),"correct('"+p.id+"')"):'';
+  return '<div class="row entry"><div><b>'+escapeHTML(name)+'</b><p class="muted">'+mode(p.mode)+note+status+'</p></div><div class="actions"><b>'+money(p.amount)+'</b>'+correction+'</div></div>';
+ }).join('')||'<p class="muted">'+t('No payments recorded.','कोई भुगतान दर्ज नहीं है।')+'</p>';
+}
+function correct(id){
+ openForm(t('Cancel payment entry','भुगतान एंट्री रद्द करें'),'<form><p>'+t('The original entry will stay in the payment history. You can then record the correct payment.','मूल एंट्री भुगतान के इतिहास में रहेगी। उसके बाद सही भुगतान दर्ज करें।')+'</p>'+label('Reason','कारण','<input name="reason" required maxlength="200">')+formEnd('Confirm cancellation','एंट्री रद्द करें'),async f=>{
+  if(await commit('void',{id,reason:f.get('reason').trim()})){el('modal').close();message(t('Entry cancelled','एंट्री रद्द हुई'))}
+ });
+}
+function details(id){
+ const l=state.loans.find(x=>x.id===id),a=account(l);
+ const fields=[[t('Loan ID','लोन ID'),escapeHTML(l.id)],[t('Principal','मूल रकम'),money(l.principal)],[t('Total repayment','कुल वापसी'),money(l.total)],[t('Loan issued','लोन दिया'),l.issue],[t('First installment due','पहली किस्त की तारीख'),l.start],[t('Term / scheduled end','अवधि / तय आखिरी तारीख'),l.term+' · '+shift(l.start,l.term-1)],[t('Daily installment (approx.)','लगभग रोज़ की किस्त'),money(a.daily)],[t('Paid / balance','जमा / बाकी'),money(a.paid)+' / '+money(a.balance)],[t('Payment days / installments covered','भुगतान के दिन / पूरी किस्तें'),a.days+' / '+a.installments],[t('First payment recorded','पहला भुगतान'),a.entries.map(p=>p.date).sort()[0]||'—'],[t('Due through selected date','चुनी तारीख तक बकाया'),money(a.pending)]];
+ openForm(escapeHTML(l.name),'<div class="stack"><p class="muted">'+escapeHTML([l.phone,l.area,l.note].filter(Boolean).join(' · '))+'</p><div class="grid">'+fields.map(([k,v])=>'<div><small>'+k+'</small><br><b>'+v+'</b></div>').join('')+'</div><h2>'+t('Payment history','भुगतान का इतिहास')+'</h2>'+payments(state.payments.filter(p=>p.loan===id&&p.date<=date),false)+schedule(l,a)+'</div>');
+}
+function download(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function backup(){download('vinay-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json')}
+function saveCSV(name,lines){
+ const quote=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';
+ download(name,'\ufeff'+lines.map(x=>x.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function csv(){
+ const [from,to]=reportWindow(),r=reportData(from,to);
+ const lines=[['From',from,'To',to],['Total collection',r.received/100],['Gross interest collected',r.interest/100],['New loans given',r.principal/100],[],['Date','Loan ID','Customer','Amount INR','Method','Status','Note','Cancellation reason'],...state.payments.filter(p=>p.date>=from&&p.date<=to).map(p=>[p.date,p.loan,state.loans.find(l=>l.id===p.loan).name,p.amount/100,p.mode,p.voided?'cancelled':'received',p.note,p.voided?.reason]),[],['Loan ID','Customer','Paid through end date','Overdue through end date','Total remaining'],...r.accounts.map(a=>[a.loan.id,a.loan.name,a.paid/100,a.pending/100,a.balance/100])];
+ saveCSV('collections-'+from+'-to-'+to+'.csv',lines);
+}
+const csvHeaders={
+ loans:['id','name','phone','area','principal','total','issue','start','term','note'],
+ payments:['id','loan','date','amount','mode','note']
+};
+function template(kind){saveCSV(kind+'-template.csv',[csvHeaders[kind]])}
+function parseCSV(source){
+ const rows=[];
+ let row=[],field='',quoted=false,closed=false;
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(quoted){
+   if(c==='"'&&source[i+1]==='"'){field+='"';i++}
+   else if(c==='"'){quoted=false;closed=true}
+   else field+=c;
+  }else if(c===','||c==='\n'||c==='\r'){
+   row.push(field);field='';closed=false;
+   if(c!==','){
+    if(c==='\r'&&source[i+1]==='\n')i++;
+    if(row.some(Boolean))rows.push(row);
+    row=[];
+   }
+  }else if(c==='"'&&!field&&!closed)quoted=true;
+  else if(closed||c==='"')throw Error();
+  else field+=c;
+ }
+ if(quoted)throw Error();
+ if(row.length||field){row.push(field);if(row.some(Boolean))rows.push(row)}
+ return rows;
+}
+async function uploadCSV(file){
+ if(!file)return;
+ try{
+  if(file.size>600000)throw Error();
+  const [header,...rows]=parseCSV((await file.text()).replace(/^\ufeff/,''));
+  const kind=Object.keys(csvHeaders).find(k=>csvHeaders[k].join(',')===header?.map(v=>v.trim().toLowerCase()).join(','));
+  if(!kind||!rows.length)throw Error();
+  const records=rows.map((row,index)=>{
+   if(row.length!==header.length)throw Error(String(index+2));
+   const record=Object.fromEntries(csvHeaders[kind].map((key,i)=>[key,row[i].trim()]));
+   const keys=kind==='loans'?['principal','total','term']:['amount'];
+   if(!record.id||keys.some(key=>!/^[0-9]+(?:\.[0-9]{1,2})?$/.test(record[key])))throw Error(String(index+2));
+   for(const key of keys)record[key]=key==='term'?Number(record[key]):cents(record[key]);
+   return record;
+  });
+  if(confirm(t('Import '+records.length+' rows into the shared ledger?','साझा बही में '+records.length+' एंट्री जोड़ें?'))&&await commit('import',{loans:kind==='loans'?records:[],payments:kind==='payments'?records:[]}))message(t('CSV imported','CSV इम्पोर्ट हुई'));
+ }catch(error){message(t('Invalid CSV. Use the template.','CSV सही नहीं है। टेम्पलेट इस्तेमाल करें।')+(error.message?' · '+t('Row ','लाइन ')+error.message:''))}
+ if(el('csv-upload'))el('csv-upload').value='';
+}
+async function importRecords(data){
+ if(!Array.isArray(data?.loans)||!Array.isArray(data?.payments))throw Error();
+ const cleaned={loans:data.loans.filter(l=>!l.id.startsWith('demo')),payments:data.payments.filter(p=>!p.loan.startsWith('demo'))};
+ if(!cleaned.loans.length){message(t('No real records to import.','इम्पोर्ट के लिए कोई असली रिकॉर्ड नहीं मिला।'));return}
+ if(confirm(t('Add these records to the shared ledger?','ये रिकॉर्ड साझा बही में जोड़ें?'))&&await commit('import',cleaned))message(t('Records imported','रिकॉर्ड इम्पोर्ट हुए'));
+}
+async function restore(file){
+ if(!file)return;
+ try{await importRecords(JSON.parse(await file.text()))}catch{message(t('Invalid backup file','बैकअप फ़ाइल सही नहीं है'))}
+ if(el('restore'))el('restore').value='';
+}
+async function importLocal(){
+ try{await importRecords(JSON.parse(localStorage.getItem(key)||'{"loans":[],"payments":[]}'))}catch{message(t('Previous records could not be read.','पुराने रिकॉर्ड पढ़े नहीं जा सके।'))}
+}
+el('language').onclick=()=>{hindi=!hindi;try{localStorage.setItem(key+'-lang',hindi?'hi':'en')}catch{}render()};
+render();
+refresh();
+setInterval(()=>{if(!document.hidden)refresh()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('online',refresh);
+</script></body></html>
