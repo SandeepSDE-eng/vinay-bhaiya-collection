@@ -3,6 +3,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 import { openDatabase } from './database.mjs';
 
 const production = process.env.RENDER === 'true' || process.env.NODE_ENV === 'production';
+const publicOrigin = process.env.RENDER_EXTERNAL_URL ? new URL(process.env.RENDER_EXTERNAL_URL).origin : null;
 const dataDir = process.env.DATA_DIR || './data';
 const accounts = [
   ['sandeep', process.env.OWNER_PASSWORD],
@@ -53,7 +54,7 @@ async function readBody(req, limit) {
 function reply(res, status, body, extra={}) {
   res.writeHead(status, {
     'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
-    'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+    'X-Frame-Options':'DENY','Referrer-Policy':'same-origin',
     'Content-Type':'text/plain; charset=utf-8',...extra
   });
   res.end(body);
@@ -65,10 +66,15 @@ function loginPage(res, status=200, message='') {
 }
 const server=createServer(async (req,res)=>{
   try {
-    const origin=(production?'https://':'http://')+req.headers.host;
-    const url=new URL(req.url,origin);
+    const requestOrigin = new URL((production ? 'https://' : 'http://') + req.headers.host).origin;
+    const browserOrigin = req.headers.origin;
+    const knownOrigin = browserOrigin === requestOrigin || (publicOrigin !== null && browserOrigin === publicOrigin);
+    // A browser can suppress Origin on a same-origin form POST.
+    const sameOriginForm = (!browserOrigin || browserOrigin === 'null') && req.headers['sec-fetch-site'] === 'same-origin';
+    const origin = knownOrigin ? browserOrigin : (publicOrigin || requestOrigin);
+    const url = new URL(req.url, origin);
     if(url.pathname==='/health'&&req.method==='GET')return reply(res,200,'ok');
-    if(req.method==='POST'&&req.headers.origin!==origin)return reply(res,403,'Forbidden');
+    if(req.method==='POST'&&(!knownOrigin&&!sameOriginForm || url.origin!==origin))return reply(res,403,'Forbidden');
     const token=tokenFrom(req);
     const session=token?await db.one('SELECT username FROM login_sessions WHERE id=? AND expires>?',hash(token),now()):null;
     if(url.pathname==='/login'){
@@ -103,7 +109,8 @@ const server=createServer(async (req,res)=>{
       'oai-authenticated-user-id':session.username,
       'oai-authenticated-user-email':session.username+'@ledger.invalid'
     });
-    for(const name of ['origin','content-type'])if(req.headers[name])headers.set(name,req.headers[name]);
+    if(req.method==='POST')headers.set('origin',origin);
+    if(req.headers['content-type'])headers.set('content-type',req.headers['content-type']);
     const result=await ledger.fetch(new Request(url,{method:req.method,headers,body}),env);
     const output=Object.fromEntries(result.headers);
     reply(res,result.status,result.body?Buffer.from(await result.arrayBuffer()):undefined,output);
