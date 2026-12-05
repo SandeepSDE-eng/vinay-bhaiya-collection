@@ -1,8 +1,6 @@
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
+import { openDatabase } from './database.mjs';
 
 const production = process.env.RENDER === 'true' || process.env.NODE_ENV === 'production';
 const dataDir = process.env.DATA_DIR || './data';
@@ -19,15 +17,10 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 process.env.OWNER_HASH = hash('sandeep@ledger.invalid');
 const { default: ledger } = await import('./ledger.mjs');
 
-mkdirSync(dataDir, { recursive: true });
-const db = new DatabaseSync(join(dataDir, 'ledger.sqlite'));
-db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000;');
-if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='ledger'").get()) {
-  db.exec('BEGIN');
-  try { db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8')); db.exec('COMMIT'); }
-  catch (error) { db.exec('ROLLBACK'); throw error; }
-}
-db.exec('CREATE TABLE IF NOT EXISTS login_sessions (id TEXT PRIMARY KEY, username TEXT NOT NULL, expires INTEGER NOT NULL)');
+const connectionString=process.env.DATABASE_URL;
+if(process.env.RENDER==='true'&&!connectionString)throw Error('DATABASE_URL must be set on Render.');
+const db=await openDatabase({connectionString,dataDir});
+const env={DB:db.ledger};
 const sessionAge = 7 * 24 * 60 * 60;
 const cookieFlags = 'Path=/; HttpOnly; SameSite=Strict' + (production ? '; Secure' : '');
 const cookieName = production ? '__Host-vinay_session' : 'vinay_session';
@@ -47,24 +40,6 @@ function allowAttempt(key, limit) {
   attempts.set(key,current);
   return ++current.count <= limit;
 }
-function prepare(sql, args = []) {
-  return {
-    bind(...values) { return prepare(sql, values); },
-    first() { return db.prepare(sql).get(...args); },
-    execute() {
-      const query = db.prepare(sql);
-      return sql.trimStart().startsWith('SELECT') ? { results:query.all(...args) } : { meta:query.run(...args) };
-    }
-  };
-}
-const env={DB:{
-  prepare,
-  batch(statements) {
-    db.exec('BEGIN');
-    try { const result=statements.map(statement=>statement.execute()); db.exec('COMMIT'); return result; }
-    catch (error) { db.exec('ROLLBACK'); throw error; }
-  }
-}};
 async function readBody(req, limit) {
   const pieces=[];
   let size=0;
@@ -95,7 +70,7 @@ const server=createServer(async (req,res)=>{
     if(url.pathname==='/health'&&req.method==='GET')return reply(res,200,'ok');
     if(req.method==='POST'&&req.headers.origin!==origin)return reply(res,403,'Forbidden');
     const token=tokenFrom(req);
-    const session=token?db.prepare('SELECT username FROM login_sessions WHERE id=? AND expires>?').get(hash(token),now()):null;
+    const session=token?await db.one('SELECT username FROM login_sessions WHERE id=? AND expires>?',hash(token),now()):null;
     if(url.pathname==='/login'){
       if(req.method==='GET')return session?reply(res,303,'',{Location:'/'}):loginPage(res);
       if(req.method!=='POST')return reply(res,405,'Method not allowed');
@@ -109,12 +84,12 @@ const server=createServer(async (req,res)=>{
       const check=scryptSync(password.slice(0,128),salts.get(user)||unknownSalt,32);
       if(password.length>128||!timingSafeEqual(check,verifiers.get(user)||Buffer.alloc(32))||!verifiers.has(user))return loginPage(res,401,'यूज़रनेम या पासवर्ड सही नहीं है।');
       const fresh=randomBytes(32).toString('hex');
-      db.prepare('DELETE FROM login_sessions WHERE expires<=? OR id=?').run(now(),token?hash(token):'');
-      db.prepare('INSERT INTO login_sessions VALUES (?,?,?)').run(hash(fresh),user,now()+sessionAge);
+      await db.run('DELETE FROM login_sessions WHERE expires<=? OR id=?',now(),token?hash(token):'');
+      await db.run('INSERT INTO login_sessions VALUES (?,?,?)',hash(fresh),user,now()+sessionAge);
       return reply(res,303,'',{Location:'/', 'Set-Cookie':cookieName+'='+fresh+'; Max-Age='+sessionAge+'; '+cookieFlags});
     }
     if(url.pathname==='/logout'&&req.method==='POST'){
-      if(token)db.prepare('DELETE FROM login_sessions WHERE id=?').run(hash(token));
+      if(token)await db.run('DELETE FROM login_sessions WHERE id=?',hash(token));
       return reply(res,303,'',{Location:'/login','Set-Cookie':cookieName+'=; Max-Age=0; '+cookieFlags});
     }
     if(!session)return url.pathname==='/api/ledger'

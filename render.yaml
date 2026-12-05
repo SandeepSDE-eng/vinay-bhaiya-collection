@@ -2,18 +2,22 @@ services:
   - type: web
     name: vinay-bhaiya-collection
     runtime: node
-    plan: starter
-    buildCommand: node --check server.mjs
+    plan: free
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /health
-    disk:
-      name: ledger-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: DATA_DIR
-        value: /var/data
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vinay-collection-db
+          property: connectionString
       - key: OWNER_PASSWORD
         sync: false
       - key: VINAY_PASSWORD
         sync: false
+
+databases:
+  - name: vinay-collection-db
+    plan: free
+    databaseName: vinay_collection
+    ipAllowList: []

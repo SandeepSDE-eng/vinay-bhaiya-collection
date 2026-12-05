@@ -1,11 +1,14 @@
 # Vinay Bhaiya Collection on Render
 
-This standalone edition uses Node 24 and SQLite on a Render persistent disk. The two existing login names are `sandeep` (owner) and `vinay` (collections). There is no registration page.
+The accounts are `sandeep` (owner) and `vinay` (collection entry).
 
-1. Put the contents of this folder in a private Git repository. Connect the repository to a Render Blueprint using the included `render.yaml`.
-2. Set distinct 16–128 character passwords for `OWNER_PASSWORD` and `VINAY_PASSWORD` in Render's secret environment fields. Give Vinay his password privately. The Blueprint provisions a paid Starter service and 1 GB persistent disk mounted at `/var/data`. Review the shown charges before provisioning.
-3. Open the service's HTTPS URL and sign in with both test accounts. To add a domain you own, open the service's custom domain settings, add the domain, and apply the DNS records Render shows.
-4. On the existing private Site, sign in as owner and download the JSON backup from Backup. Import it as `sandeep` in the Render app. Verify loan count, active payment count, closing balances, and cancelled payments. Stop entering records in the old app once the final backup is taken and checked, so later entries do not get split between apps.
-5. Keep periodic JSON exports in a private location. The app listens on Render's `PORT` and uses `/health` as its health check.
+## Deploy the free Blueprint
 
-For a local test, set the two passwords in your terminal environment and run `npm start` with Node 24. The default local URL is `http://localhost:3000`. Use an empty disposable `DATA_DIR` for tests.
+1. In Render, dismiss the previous paid Blueprint prompt. Open **New → Blueprint**, connect this repo, and select `main` and `render.yaml`.
+2. Review the plan. It provisions a Free web service and Free Postgres. Render connects the database through `DATABASE_URL`; the app creates its tables on startup.
+3. Set distinct passwords of 16–128 characters in Render's `OWNER_PASSWORD` and `VINAY_PASSWORD` fields. Deploy, then use the HTTPS link shown by Render.
+4. Verify both logins. To migrate an existing ledger, export its JSON backup, then import it as `sandeep` from **Backup**. Check the closing balances before switching to the new URL.
+
+The free web service can sleep after 15 minutes without traffic. The Render Free Postgres database expires 30 days after creation. Export the ledger as JSON before then and keep the export outside GitHub. Restore it if you move the database. The same app also accepts an existing PostgreSQL connection through `DATABASE_URL` if you decide to switch providers or plans.
+
+Local use defaults to SQLite in `./data`. Set both passwords in the local environment, then run `npm install` and `npm start` with Node 24. The local URL is `http://localhost:3000`.
