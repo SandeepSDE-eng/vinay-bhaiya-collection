@@ -1,0 +1,22 @@
+name: Render health check
+
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public health endpoint
+        shell: bash
+        run: |
+          response="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 90 'https://vinay-bhaiya-collection.onrender.com/health')"
+          if [[ "$response" != 'ok' ]]; then
+            echo 'The service did not return its expected health response.'
+            exit 1
+          fi
