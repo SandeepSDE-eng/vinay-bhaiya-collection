@@ -38,6 +38,10 @@ function merge(state,operation,actor,owner){
   let error;
   if(kind==='loan')error=addLoan(item);
   else if(kind==='payment')error=addPayment(item);
+  else if(kind==='paymentBatch'){
+    if(!Array.isArray(item)||!item.length||item.length>100||new Set(item.map(p=>p?.id)).size!==item.length)return 'invalid';
+    for(const payment of item){error=addPayment(payment);if(error)return error}
+  }
   else if(kind==='import'&&owner){
     if(!Array.isArray(item?.loans)||!Array.isArray(item?.payments))return 'invalid';
     for(const l of item.loans){error=addLoan(l);if(error)return error}
