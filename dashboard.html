@@ -47,6 +47,12 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}
 }
 @media(max-width:355px){.grid{grid-template-columns:1fr}.nav button{font-size:.75rem}.brand strong{font-size:.84rem}}
 .brand-controls{display:flex;align-items:center;gap:5px;flex:none}.brand-controls form{margin:0}.brand-controls button{min-width:36px;padding-inline:8px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:12px;margin-top:10px}
+.pager-info{font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager-controls{display:flex;gap:7px;align-items:center}
+.pager button:disabled{cursor:default;opacity:.5}
+.list-page{scroll-margin-top:16px}
+@media(max-width:720px){.pager-controls{width:100%}.pager-controls button{flex:1;min-height:46px}.pager-info{width:100%;text-align:center}}
 </style></head><body><header><div class="shell"><div class="brand"><div class="identity"><span class="mark" aria-hidden="true">₹</span><strong id="brand-name">Vinay Bhaiya Collection</strong></div><div class="brand-controls"><button id="language"></button><form method="post" action="/logout"><button type="submit" aria-label="Log out">⏻</button></form></div></div><nav class="nav" aria-label="Ledger" id="nav"></nav></div></header><main class="shell" id="main"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 const key='vinay-ledger-v1';
@@ -70,6 +76,30 @@ let state={loans:[],payments:[]}, liveState=state, hindi=true, owner=false, demo
 let revision=-1, syncStatus='loading', syncing=false;
 try{hindi=localStorage.getItem(key+'-lang')!=='en'}catch{}
 let period='day';
+const pageSize=20;
+const listPages={customers:0,balances:0,reportPayments:0,customerPayments:0};
+function paginated(key,items,renderItems){
+ const last=Math.max(0,Math.ceil(items.length/pageSize)-1);
+ const index=listPages[key]=Math.min(listPages[key],last);
+ const start=index*pageSize,end=Math.min(start+pageSize,items.length);
+ const count=(items.length?start+1:0)+'–'+end+' / '+items.length;
+ const button=(label,next,disabled)=>'<button type="button" '+(disabled?'disabled ':'')+'onclick="changeListPage(\''+key+'\','+next+')">'+label+'</button>';
+ const controls=items.length>pageSize?'<div class="pager-controls">'+button(t('Previous','पिछला'),index-1,index===0)+button(t('Next','अगला'),index+1,index===last)+'</div>':'';
+ const info=t('Entries','एंट्री')+' '+count+(last?' · '+t('Page','पेज')+' '+(index+1)+'/'+(last+1):'');
+ return '<div class="list-page" id="list-'+key+'">'+renderItems(items.slice(start,end))+'<div class="pager"><span class="pager-info" tabindex="-1" id="page-info-'+key+'">'+info+'</span>'+controls+'</div></div>';
+}
+function changeListPage(key,index){
+ listPages[key]=Math.max(0,index);
+ if(key==='customerPayments')details(historyLoan,true);
+ else render();
+ el('list-'+key)?.scrollIntoView({block:'start'});
+ el('page-info-'+key)?.focus({preventScroll:true});
+}
+function resetListPages(){
+ listPages.customers=0;
+ listPages.balances=0;
+ listPages.reportPayments=0;
+}
 let page='today', date=today(), query='', filter='all', toastTimer;
 const t=(en,hi)=>hindi?hi:en;
 const terms=()=>({today:t('Today','आज'),customers:t('Customers','ग्राहक'),reports:t('Reports','रिपोर्ट'),backup:t('Backup','बैकअप')});
@@ -211,7 +241,7 @@ function summary(from,to,includeCustomers){
  card(t('New loans given','नए लोन दिए'),money(r.principal),r.issued.length+' '+t('loans','लोन'))+
  card(t('Overdue at end date','अंतिम तारीख तक बकाया'),total('pending'),t('Includes older unpaid installments','पुरानी बाकी किस्तें शामिल'))+
  card(t('Total loan balance','कुल लौटाना बाकी'),total('balance'),t('Includes future installments','आगे की किस्तें भी शामिल'))+'</div></section>';
- if(includeCustomers)html+='<section class="panel"><h2>'+t('Customer balances','ग्राहक का हिसाब')+'</h2>'+rows(r.accounts.map(a=>a.loan))+'</section>';
+ if(includeCustomers)html+='<section class="panel"><h2>'+t('Customer balances','ग्राहक का हिसाब')+'</h2>'+paginated('balances',r.accounts.map(a=>a.loan),rows)+'</section>';
  return html;
 }
 function schedule(l,a){
@@ -262,13 +292,13 @@ function render(){
  if(queued.length)html+='<div class="notice row">'+queued.length+' '+t('entries awaiting save confirmation','एंट्री की सेव पुष्टि बाकी')+' '+action(t('Retry pending saves','बाकी एंट्री फिर भेजें'),'retryOutbox()')+'</div>';
  html+='<div class="bar"><div><h1>'+({today:t('Daily collection','रोज़ का कलेक्शन'),customers:terms().customers,reports:t('Collection reports','कलेक्शन रिपोर्ट'),backup:terms().backup})[page]+'</h1></div><div class="actions">'+(page==='backup'?'':dateInput+((demo||syncStatus==='live')?action(t('+ New loan','+ नया लोन'),'newLoan()','primary'):''))+'</div></div>';
  if(page==='today')html+=summary(date,date,false)+action(t('Find a customer to collect payment','भुगतान के लिए ग्राहक खोजें'),'findCustomer()','quick-search');
- if(page==='today'||page==='customers')html+='<section class="panel"><h2>'+t('Customer list','ग्राहकों की सूची')+'</h2><div class="filters"><input id="search" aria-label="'+t('Search customers','ग्राहक खोजें')+'" placeholder="'+t('Name, mobile or area','नाम, मोबाइल या इलाका')+'" value="'+escapeHTML(query)+'" oninput="search(this.value)"><select aria-label="'+t('Filter','फ़िल्टर')+'" onchange="filter=this.value;render()">'+Object.entries({all:t('All customers','सभी ग्राहक'),pending:t('Due pending','बाकी है'),paid:t('Paid on date','इस तारीख को भुगतान'),issued:t('New loans on date','इस तारीख के नए लोन')}).map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div id="rows">'+rows(visible)+'</div></section>';
+ if(page==='today'||page==='customers')html+='<section class="panel"><h2>'+t('Customer list','ग्राहकों की सूची')+'</h2><div class="filters"><input id="search" aria-label="'+t('Search customers','ग्राहक खोजें')+'" placeholder="'+t('Name, mobile or area','नाम, मोबाइल या इलाका')+'" value="'+escapeHTML(query)+'" oninput="search(this.value)"><select aria-label="'+t('Filter','फ़िल्टर')+'" onchange="filter=this.value;listPages.customers=0;render()">'+Object.entries({all:t('All customers','सभी ग्राहक'),pending:t('Due pending','बाकी है'),paid:t('Paid on date','इस तारीख को भुगतान'),issued:t('New loans on date','इस तारीख के नए लोन')}).map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div id="rows">'+paginated('customers',visible,rows)+'</div></section>';
  if(page==='reports'){
  const [from,to]=reportWindow();
  const options={day:t('Daily','दैनिक'),week:t('Weekly','साप्ताहिक'),month:t('Monthly','मासिक')};
  html+='<section class="panel row">'+Object.entries(options).map(([k,name])=>action(name,"setPeriod('"+k+"')",k===period?'primary':'')).join('')+'<span class="muted">'+from+(from===to?'':' – '+to)+'</span>'+action(t('Export CSV','CSV डाउनलोड'),'csv()')+'</section>';
  html+=summary(from,to,true);
- html+='<section class="panel stack"><h2>'+t('Payment activity','भुगतान का रिकॉर्ड')+'</h2>'+payments(state.payments.filter(p=>p.date>=from&&p.date<=to),true)+'</section>';
+ html+='<section class="panel stack"><h2>'+t('Payment activity','भुगतान का रिकॉर्ड')+'</h2>'+paginated('reportPayments',orderedPayments(state.payments.filter(p=>p.date>=from&&p.date<=to)),items=>payments(items,true))+'</section>';
  }
  if(page==='backup'){
  const access=owner&&!demo;
@@ -281,10 +311,10 @@ function render(){
 }
 function rows(list){return list.map(l=>{const a=account(l);return '<div class="row customer"><div><strong>'+escapeHTML(l.name)+'</strong> '+(a.onDay?'<span class="pill">'+t('Received','मिला')+' '+money(a.onDay)+'</span>':'')+(a.pending?'<span class="pill pending">'+t('Due','बाकी')+' '+money(a.pending)+'</span>':'')+'<p class="muted">'+[escapeHTML(l.area),escapeHTML(l.phone),money(a.daily)+' / '+t('day','दिन'),money(a.balance)+' '+t('balance','कुल बाकी')].filter(Boolean).join(' · ')+'</p></div><div class="actions">'+action(t('Details','विवरण'),"details('"+l.id+"')")+((demo||syncStatus==='live')&&a.balance>0&&l.issue<=date?action(t('+ Payment','+ भुगतान'),"pay('"+l.id+"')",'primary'):'')+'</div></div>'}).join('')||'<p class="muted">'+t('No matching customers.','कोई ग्राहक नहीं मिला।')+'</p>'}
 function findCustomer(){el('search').focus();el('search').scrollIntoView({block:'center'})}
-function search(v){query=v;const pos=el('search').selectionStart;render();el('search').focus();el('search').setSelectionRange(pos,pos)}
-function go(k){page=k;query='';filter='all';render()}
-function setPeriod(value){period=value;render()}
-function setDate(d){if(d&&d<=today()){date=d;render()}}
+function search(v){if(query!==v)listPages.customers=0;query=v;const pos=el('search').selectionStart;render();el('search').focus();el('search').setSelectionRange(pos,pos)}
+function go(k){resetListPages();page=k;query='';filter='all';render()}
+function setPeriod(value){if(period!==value)resetListPages();period=value;render()}
+function setDate(d){if(d&&d<=today()){if(date!==d)resetListPages();date=d;render()}}
 function openForm(title,body,handler){
  const m=el('modal');m.innerHTML='<div class="bar" style="margin-top:0"><h2>'+title+'</h2><button type="button" aria-label="'+t('Close','बंद करें')+'" onclick="el(\'modal\').close()">×</button></div>'+body;
  if(handler)m.querySelector('form').onsubmit=async e=>{
@@ -327,8 +357,9 @@ function pay(id){
  if(await commit('payment',p)){el('modal').close();render();message(t('Payment saved','भुगतान सेव हुआ')+' · '+money(amount))}
  });
 }
+function orderedPayments(list){return [...list].sort((a,b)=>b.date.localeCompare(a.date)||String(b.recordedAt||'').localeCompare(String(a.recordedAt||''))||a.id.localeCompare(b.id))}
 function payments(list,includeNames){
- return [...list].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+ return list.map(p=>{
   const name=includeNames?state.loans.find(l=>l.id===p.loan)?.name:p.date;
   const note=(includeNames?' · '+p.date:'')+(p.note?' · '+escapeHTML(p.note):'');
   const status=p.voided?' · '+t('Cancelled','रद्द')+' — '+escapeHTML(p.voided.reason):'';
@@ -341,10 +372,13 @@ function correct(id){
   if(await commit('void',{id,reason:f.get('reason').trim()})){el('modal').close();message(t('Entry cancelled','एंट्री रद्द हुई'))}
  });
 }
-function details(id){
+let historyLoan;
+function details(id,keepPage=false){
+ historyLoan=id;
+ if(!keepPage)listPages.customerPayments=0;
  const l=state.loans.find(x=>x.id===id),a=account(l);
  const fields=[[t('Loan ID','लोन ID'),escapeHTML(l.id)],[t('Principal','मूल रकम'),money(l.principal)],[t('Total repayment','कुल वापसी'),money(l.total)],[t('Loan issued','लोन दिया'),l.issue],[t('First installment due','पहली किस्त की तारीख'),l.start],[t('Term / scheduled end','अवधि / तय आखिरी तारीख'),l.term+' · '+shift(l.start,l.term-1)],[t('Daily installment (approx.)','लगभग रोज़ की किस्त'),money(a.daily)],[t('Paid / balance','जमा / बाकी'),money(a.paid)+' / '+money(a.balance)],[t('Payment days / installments covered','भुगतान के दिन / पूरी किस्तें'),a.days+' / '+a.installments],[t('First payment recorded','पहला भुगतान'),a.entries.map(p=>p.date).sort()[0]||'—'],[t('Due through selected date','चुनी तारीख तक बकाया'),money(a.pending)]];
- openForm(escapeHTML(l.name),'<div class="stack"><p class="muted">'+escapeHTML([l.phone,l.area,l.note].filter(Boolean).join(' · '))+'</p><div class="grid">'+fields.map(([k,v])=>'<div><small>'+k+'</small><br><b>'+v+'</b></div>').join('')+'</div><h2>'+t('Payment history','भुगतान का इतिहास')+'</h2>'+payments(state.payments.filter(p=>p.loan===id&&p.date<=date),false)+schedule(l,a)+'</div>');
+ openForm(escapeHTML(l.name),'<div class="stack"><p class="muted">'+escapeHTML([l.phone,l.area,l.note].filter(Boolean).join(' · '))+'</p><div class="grid">'+fields.map(([k,v])=>'<div><small>'+k+'</small><br><b>'+v+'</b></div>').join('')+'</div><h2>'+t('Payment history','भुगतान का इतिहास')+'</h2>'+paginated('customerPayments',orderedPayments(state.payments.filter(p=>p.loan===id&&p.date<=date)),items=>payments(items,false))+schedule(l,a)+'</div>');
 }
 function download(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function backup(){download('vinay-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json')}
