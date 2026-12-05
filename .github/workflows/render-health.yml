@@ -1,6 +1,9 @@
 name: Render health check
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-health.yml']
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
@@ -20,3 +23,4 @@ jobs:
             echo 'The service did not return its expected health response.'
             exit 1
           fi
+
