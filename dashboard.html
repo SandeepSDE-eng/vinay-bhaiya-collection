@@ -53,6 +53,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}
 .pager button:disabled{cursor:default;opacity:.5}
 .list-page{scroll-margin-top:16px}
 @media(max-width:720px){.pager-controls{width:100%}.pager-controls button{flex:1;min-height:46px}.pager-info{width:100%;text-align:center}}
+.import-button{margin-bottom:12px}.import-row{min-width:0;border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:8px}.import-row legend{max-width:100%;overflow-wrap:anywhere;font-weight:700}.import-skip{display:flex;align-items:center;gap:8px}.import-skip input{width:20px;min-height:22px}@media(max-width:720px){.import-button button{width:100%}}
 </style></head><body><header><div class="shell"><div class="brand"><div class="identity"><span class="mark" aria-hidden="true">₹</span><strong id="brand-name">Vinay Bhaiya Collection</strong></div><div class="brand-controls"><button id="language"></button><form method="post" action="/logout"><button type="submit" aria-label="Log out">⏻</button></form></div></div><nav class="nav" aria-label="Ledger" id="nav"></nav></div></header><main class="shell" id="main"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
 const key='vinay-ledger-v1';
@@ -291,7 +292,7 @@ function render(){
  const queued=demo?[]:outbox();
  if(queued.length)html+='<div class="notice row">'+queued.length+' '+t('entries awaiting save confirmation','एंट्री की सेव पुष्टि बाकी')+' '+action(t('Retry pending saves','बाकी एंट्री फिर भेजें'),'retryOutbox()')+'</div>';
  html+='<div class="bar"><div><h1>'+({today:t('Daily collection','रोज़ का कलेक्शन'),customers:terms().customers,reports:t('Collection reports','कलेक्शन रिपोर्ट'),backup:terms().backup})[page]+'</h1></div><div class="actions">'+(page==='backup'?'':dateInput+((demo||syncStatus==='live')?action(t('+ New loan','+ नया लोन'),'newLoan()','primary'):''))+'</div></div>';
- if(page==='today')html+=summary(date,date,false)+action(t('Find a customer to collect payment','भुगतान के लिए ग्राहक खोजें'),'findCustomer()','quick-search');
+ if(page==='today')html+=summary(date,date,false)+(syncStatus==='live'&&!demo?'<div class="import-button">'+action(t('Import photo or file','फ़ोटो या फ़ाइल से भुगतान जोड़ें'),'openPaymentImport()')+'</div>':'')+action(t('Find a customer to collect payment','भुगतान के लिए ग्राहक खोजें'),'findCustomer()','quick-search');
  if(page==='today'||page==='customers')html+='<section class="panel"><h2>'+t('Customer list','ग्राहकों की सूची')+'</h2><div class="filters"><input id="search" aria-label="'+t('Search customers','ग्राहक खोजें')+'" placeholder="'+t('Name, mobile or area','नाम, मोबाइल या इलाका')+'" value="'+escapeHTML(query)+'" oninput="search(this.value)"><select aria-label="'+t('Filter','फ़िल्टर')+'" onchange="filter=this.value;listPages.customers=0;render()">'+Object.entries({all:t('All customers','सभी ग्राहक'),pending:t('Due pending','बाकी है'),paid:t('Paid on date','इस तारीख को भुगतान'),issued:t('New loans on date','इस तारीख के नए लोन')}).map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div id="rows">'+paginated('customers',visible,rows)+'</div></section>';
  if(page==='reports'){
  const [from,to]=reportWindow();
@@ -395,6 +396,102 @@ const csvHeaders={
  loans:['id','name','phone','area','principal','total','issue','start','term','note'],
  payments:['id','loan','date','amount','mode','note']
 };
+
+async function readPaymentFile(file){
+ const extension=file.name.split('.').at(-1).toLowerCase();
+ if(['txt','csv'].includes(extension))return file.text();
+ if(!['xlsx','jpg','jpeg','png','webp'].includes(extension))throw Error();
+ return new Promise((resolve,reject)=>{
+  const frame=document.createElement('iframe');
+  frame.hidden=true;
+  frame.setAttribute('sandbox','allow-scripts');
+  const excel=extension==='xlsx';
+  const library=excel?'exceljs@4.4.0/dist/exceljs.min.js':'tesseract.js@6.0.1/dist/tesseract.min.js';
+  const parseInFrame=async function(event){
+   if(event.source!==parent)return;
+   try{
+    if(event.data.excel){
+     const workbook=new ExcelJS.Workbook();
+     await workbook.xlsx.load(await event.data.file.arrayBuffer());
+     const rows=[];
+     workbook.worksheets[0].eachRow(row=>{
+      if(rows.length<102)rows.push([1,2,3,4].map(i=>row.getCell(i).value instanceof Date?row.getCell(i).value.toISOString().slice(0,10):row.getCell(i).text));
+     });
+     parent.postMessage({rows},'*');
+    }else{
+     const worker=await Tesseract.createWorker(['eng','hin']);
+     try{parent.postMessage({text:(await worker.recognize(event.data.file)).data.text},'*')}
+     finally{await worker.terminate()}
+    }
+   }catch{parent.postMessage({error:true},'*')}
+  };
+  frame.srcdoc='<script src="https://cdn.jsdelivr.net/npm/'+library+'"><'+'/script><script>addEventListener("message",'+parseInFrame.toString()+',{once:true});<'+'/script>';
+  const done=(result,error)=>{
+   clearTimeout(timer);
+   window.removeEventListener('message',receive);
+   frame.remove();
+   if(error)reject(Error());else resolve(result);
+  };
+  const receive=event=>{
+   if(event.source===frame.contentWindow&&event.data)done(event.data.rows??event.data.text,event.data.error);
+  };
+  const timer=setTimeout(()=>done(null,true),120000);
+  window.addEventListener('message',receive);
+  frame.onload=()=>frame.contentWindow.postMessage({file,excel},'*');
+  document.body.append(frame);
+ });
+}
+function notePayments(source,isCsv){
+ const raw=Array.isArray(source)?source:isCsv?parseCSV(source.replace(/^\ufeff/,'')):source.split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+  const match=line.trim().match(/^(.+?)[,;:\s-]+\s*₹?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:[,;\s]+(cash|upi|online|नकद|यूपीआई))?$/i);
+  return match?match.slice(1):[line];
+ });
+ const normal=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+ return raw.filter(row=>row.some(Boolean)&&!/^(name|customer|customer name|loan id|नाम|ग्राहक)$/i.test(String(row[0]).trim())).map(row=>{
+  const name=String(row[0]??'').trim(),matches=state.loans.filter(l=>l.id===name||normal(l.name)===normal(name));
+  const amount=String(row[1]??'').trim().replace(/^₹\s*/,'').replaceAll(',','');
+  const extra=row.slice(2).map(normal),method=extra.find(v=>/^(cash|upi|online|नकद|यूपीआई)$/.test(v));
+  return {id:uid(),name,loan:matches.length===1?matches[0].id:'',amount:/^\d+(?:\.\d{1,2})?$/.test(amount)?amount:'',date:extra.find(v=>/^\d{4}-\d\d-\d\d$/.test(v))||date,mode:method?['cash','नकद'].includes(method)?'cash':'upi':''};
+ });
+}
+function openPaymentImport(){
+ openForm(t('Import payment notes','भुगतान की पर्ची जोड़ें'),'<form><p>'+t('Choose a photo, XLSX, CSV or TXT file up to 8 MB, or paste notes. Use one payment per line. For Excel use the first sheet with columns Name, Amount, Method, Date.','8 MB तक की फ़ोटो, XLSX, CSV या TXT चुनें या नोट पेस्ट करें। एक लाइन में एक भुगतान लिखें। Excel की पहली शीट में नाम, रकम, तरीका, तारीख रखें।')+'</p>'+
+ label('Choose file','फ़ाइल चुनें','<input name="source" type="file" accept=".png,.jpg,.jpeg,.webp,.xlsx,.csv,.txt">')+
+ label('Or paste text','या टेक्स्ट पेस्ट करें','<textarea name="notes" rows="4" maxlength="24000" placeholder="Ramesh Patil, 240, cash"></textarea>')+
+ formEnd('Read entries','एंट्री पढ़ें'),async f=>{
+  const file=f.get('source'),notes=String(f.get('notes')||'').trim();
+  if(file.size>8000000||file.size&&notes)return fail('Choose one file up to 8 MB or paste text.','8 MB तक की एक फ़ाइल चुनें या टेक्स्ट पेस्ट करें।');
+  const form=el('modal').querySelector('form');
+  el('form-error').textContent=t('Reading entries…','एंट्री पढ़ रहे हैं…');
+  try{
+   const source=file.size?await readPaymentFile(file):notes;
+   if(!el('modal').open||!form.isConnected)return;
+   const rows=notePayments(source,file.size&&/\.csv$/i.test(file.name));
+   if(!rows.length||rows.length>100)return fail('Use 1–100 payment lines per upload.','एक बार में 1–100 भुगतान लाइनें डालें।');
+   reviewPaymentImport(rows);
+  }catch{
+   if(form.isConnected)fail('File could not be read. Try a clearer photo or paste the notes.','फ़ाइल पढ़ नहीं पाए। साफ़ फ़ोटो लें या नोट पेस्ट करें।');
+  }
+ });
+}
+function reviewPaymentImport(rows){
+ const fields=rows.map((r,i)=>'<fieldset class="import-row"><legend>'+escapeHTML(r.name.slice(0,120))+'</legend>'+
+ label('Customer loan','ग्राहक का लोन','<select name="loan'+i+'" required><option value="">'+t('Choose loan','लोन चुनें')+'</option>'+state.loans.map(l=>'<option value="'+escapeHTML(l.id)+'" '+(r.loan===l.id?'selected':'')+'>'+escapeHTML(l.name)+' · '+escapeHTML(l.issue)+' · '+money(l.total)+'</option>').join('')+'</select>')+
+ '<div class="grid">'+label('Amount (₹)','रकम (₹)','<input type="number" min=".01" step=".01" name="amount'+i+'" value="'+escapeHTML(r.amount)+'" required>')+
+ label('Payment date','भुगतान की तारीख','<input type="date" name="date'+i+'" value="'+escapeHTML(r.date)+'" max="'+today()+'" required>')+'</div>'+
+ label('Method','तरीका','<select name="mode'+i+'" required><option value="">'+t('Choose method','तरीका चुनें')+'</option>'+['cash','upi'].map(x=>'<option value="'+x+'" '+(r.mode===x?'selected':'')+'>'+mode(x)+'</option>').join('')+'</select>')+
+ '<label class="import-skip"><input type="checkbox" onchange="skipPaymentLine(this)">'+t('Skip line','लाइन छोड़ें')+'</label></fieldset>').join('');
+ openForm(t('Review payments','भुगतान जाँचें'),'<form><p>'+t('Compare with the original before saving. Skipped lines are excluded.','सेव करने से पहले मूल पर्ची से मिलाएँ। छोड़ी हुई लाइनें सेव नहीं होंगी।')+'</p>'+fields+formEnd('Save reviewed payments','जाँचे हुए भुगतान सेव करें'),async f=>{
+  const records=rows.flatMap((r,i)=>f.has('loan'+i)?[{id:r.id,loan:f.get('loan'+i),amount:cents(f.get('amount'+i)),date:f.get('date'+i),mode:f.get('mode'+i),note:''}]:[]);
+  if(!records.length)return fail('Choose at least one payment.','कम से कम एक भुगतान चुनें।');
+  if(demo)return fail('Switch to the live ledger to save.','सेव करने के लिए लाइव बही खोलें।');
+  if(await commit('paymentBatch',records)){el('modal').close();message(t('Payments saved: ','भुगतान सेव हुए: ')+records.length)}
+ });
+}
+function skipPaymentLine(box){
+ for(const field of box.closest('fieldset').querySelectorAll('select,input:not([type=checkbox])'))field.disabled=box.checked;
+}
+
 function template(kind){saveCSV(kind+'-template.csv',[csvHeaders[kind]])}
 function parseCSV(source){
  const rows=[];
